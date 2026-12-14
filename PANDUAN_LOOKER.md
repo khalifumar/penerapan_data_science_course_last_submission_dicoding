@@ -44,7 +44,7 @@ Urutan yang tampak acak biasanya terjadi karena chart berurutan (seperti usia at
 ## 4. Susunan dashboard
 Judul: **Dashboard Monitoring Dropout Mahasiswa Jaya Jaya Institut**.
 
-**Filter (dropdown):** Program Studi, Jalur Masuk, Waktu Kuliah, Gender, Status Pembayaran, Beasiswa. Jangan membuat filter `status` (Dropout/Graduate/Enrolled), karena hasilnya selalu 0% atau 100%.
+**Filter (dropdown):** Program Studi, Jalur Masuk, Gender, Status Pembayaran. Jangan membuat filter `status` (Dropout/Graduate/Enrolled), karena hasilnya selalu 0% atau 100%.
 
 **Baris KPI (scorecard):**
 - Total Mahasiswa (4.424)
