@@ -119,6 +119,9 @@ streamlit run app.py
 
 Aplikasi memuat `model/dropout_model.joblib` (atau melatih ulang otomatis dari `data.csv` jika berkas model belum tersedia/tidak cocok versi library-nya). Staf akademik dapat memilih *preset* contoh kasus atau mengisi formulir data akademik semester 1 & 2, status pembayaran, beasiswa, dan program studi untuk melihat probabilitas dropout, kategori risiko, serta faktor-faktor pendorong utamanya.
 
+## Streamlit Cloud Link
+`<https://resiko-dropout-mahasiswa.streamlit.app/>`
+
 ## Conclusion
 
 Dropout rate keseluruhan di Jaya Jaya Institut adalah **32,1%** (1.421 dari 4.424 mahasiswa). Angka ini menunjukkan perlunya pemantauan rutin dan intervensi dini terhadap mahasiswa yang rentan.
