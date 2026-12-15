@@ -1,87 +1,93 @@
-# Panduan Dashboard Looker Studio (Dropout Mahasiswa - Jaya Jaya Institut)
+# Panduan Dashboard Looker Studio: Monitoring Dropout Mahasiswa Jaya Jaya Institut
 
-Sumber data: `students_dashboard.csv` (4.424 mahasiswa: 2.209 Graduate, 1.421 Dropout, 794 Enrolled).
-Kolom `dropout` bernilai 1 (Dropout) atau 0 (tidak dropout: Graduate/Enrolled), sehingga **rata-rata `dropout` = dropout rate**.
+Sumber data: `data/students_dashboard.csv` (4.424 mahasiswa). Dokumen ini adalah acuan tunggal untuk dashboard. Isi README.md mengacu pada susunan di bawah ini.
 
-## 1. Data source
-1. Unggah `students_dashboard.csv` ke Google Drive, buka dengan Google Sheets.
+## 1. Menyiapkan data source
+1. Unggah `students_dashboard.csv` ke Google Drive, lalu buka dengan Google Sheets.
 2. Looker Studio > Create > Report > konektor **Google Sheets** > pilih sheet-nya (centang "Use first row as headers").
-3. Pastikan tipe data kolom sudah sesuai:
-   - **Number**: `student_no`, `dropout`, `usia_saat_masuk`, `nilai_penerimaan`, `mk_lulus_sem1`, `mk_lulus_sem2`.
-   - **Text**: `status`, `program_studi`, `jalur_masuk`, `waktu_kuliah`, `gender`, `status_pernikahan`, `kelompok_usia`, `nilai_penerimaan_group`, `status_pembayaran`, `beasiswa`, `debitur`, `mk_lulus_sem1_group`, `mk_lulus_sem2_group`, `nilai_sem1_group`, `nilai_sem2_group`.
-4. Ganti nama tampilan field (Edit data source) supaya rapi dan tidak mentah:
-   - `program_studi` jadi **Program Studi**
-   - `jalur_masuk` jadi **Jalur Masuk**
-   - `waktu_kuliah` jadi **Waktu Kuliah**
-   - `gender` jadi **Gender**
-   - `status_pernikahan` jadi **Status Pernikahan**
-   - `kelompok_usia` jadi **Kelompok Usia**
-   - `nilai_penerimaan_group` jadi **Nilai Penerimaan**
-   - `status_pembayaran` jadi **Status Pembayaran**
-   - `beasiswa` jadi **Beasiswa**
-   - `debitur` jadi **Status Utang**
-   - `mk_lulus_sem1_group` jadi **MK Lulus Sem 1**
-   - `mk_lulus_sem2_group` jadi **MK Lulus Sem 2**
-   - `nilai_sem1_group` jadi **Nilai Sem 1**
-   - `nilai_sem2_group` jadi **Nilai Sem 2**
+3. Atur tipe data (Edit data source): `student_no`, `dropout`, `enrolled`, `graduate` bertipe **Number**; semua kolom lain bertipe **Text**.
 
-## 2. Calculated field
-| Nama | Rumus | Format |
+**Dua jenis kolom pada berkas data:**
+- Kolom **tanpa akhiran** (misalnya `program_studi`, `gender`) dipakai untuk **filter**.
+- Kolom berakhiran **`_n`** (misalnya `program_studi_n`) dipakai sebagai **sumbu chart**. Labelnya memuat jumlah mahasiswa, misalnya `Nursing (n=766)`, sehingga ukuran kelompok terlihat pada setiap bar. Angka n adalah jumlah seluruh mahasiswa pada kategori itu dan tidak berubah saat filter dipakai.
+
+**Ganti nama tampilan field** agar tidak ada label mentah:
+
+| Nama kolom | Nama tampilan |
+|---|---|
+| `program_studi` | Program Studi |
+| `waktu_kuliah` | Waktu Kuliah |
+| `jalur_masuk` | Jalur Masuk |
+| `gender` | Gender |
+| `status_pembayaran` | Status Pembayaran |
+| `beasiswa` | Beasiswa |
+| `status_pernikahan` | Status Pernikahan |
+
+## 2. Format angka dan bahasa (agar dashboard daring sama dengan screenshot)
+1. **File > Report settings**: atur **Locale** ke **Indonesia** (opsi bisa sedikit berbeda di akun-mu). Dengan begitu angka tampil sebagai `4.424` dan `32,1%`, sama dengan angka di README.
+2. Ambil screenshot dari **tautan yang dibagikan (mode View)**, bukan dari editor, dan jangan mengubah dashboard setelah screenshot diambil.
+
+## 3. Calculated field
+Edit data source > Add a field:
+
+| Nama | Rumus | Tipe |
 |---|---|---|
-| Dropout Rate | `AVG(dropout)` | Percent, 1 desimal |
-| Mahasiswa Dropout | `SUM(dropout)` | Number |
+| Dropout Rate | `AVG(dropout)` | Number > **Percent** (1 desimal) |
 | Total Mahasiswa | `COUNT(student_no)` | Number |
+| Mahasiswa Dropout | `SUM(dropout)` | Number |
+| Mahasiswa Enrolled | `SUM(enrolled)` | Number |
+| Mahasiswa Lulus | `SUM(graduate)` | Number |
 
-## 3. Cara mengurutkan kategori dengan benar
-Label kelompok pada `students_dashboard.csv` sudah dibuat sedemikian rupa sehingga **urutan alfabet = urutan logis** (misalnya `17-19`, `20-22`, ..., `31+`; `095-109`, `110-119`, ..., `160+`; `0 unit`, `1-3 unit`, `4-5 unit`, `6+ unit`; `00 tanpa nilai`, `01-11.9`, `12-13.9`, `14+`). Tidak perlu awalan nomor tambahan. Yang perlu kamu atur adalah pengurutan chart:
-
-- Untuk **kategori berurutan** (kelompok usia, nilai penerimaan, MK lulus semester 1 & 2, nilai semester 1 & 2): di panel Setup chart, bagian **Sort**, pilih **field dimensinya sendiri** (bukan Dropout Rate), lalu **Ascending**.
-- Untuk **kategori tanpa urutan** (status pembayaran, status utang, beasiswa, program studi, jalur masuk, waktu kuliah, gender, status pernikahan): pilih **Dropout Rate**, **Descending**, agar kelompok paling berisiko berada di atas.
-- Pastikan **Secondary sort** kosong.
-
-Urutan yang tampak acak biasanya terjadi karena chart berurutan (seperti usia atau nilai) ikut diurutkan berdasarkan metrik (Dropout Rate), bukan berdasarkan dimensinya.
+**Penting:** gunakan field **Dropout Rate** pada semua chart. Jangan memakai agregasi bawaan kolom `dropout`, karena tampil sebagai desimal (0,28), bukan persen.
 
 ## 4. Susunan dashboard
-Judul: **Dashboard Monitoring Dropout Mahasiswa Jaya Jaya Institut**.
+**Judul:** Dashboard Monitoring Retensi dan Dropout Mahasiswa - Jaya Jaya Institut
 
-**Filter (dropdown):** Program Studi, Jalur Masuk, Gender, Status Pembayaran. Jangan membuat filter `status` (Dropout/Graduate/Enrolled), karena hasilnya selalu 0% atau 100%.
+**Filter (6 dropdown, memakai kolom tanpa akhiran `_n`):** Program Studi, Waktu Kuliah, Jalur Masuk, Gender, Status Pembayaran, Beasiswa.
 
-**Baris KPI (scorecard):**
-- Total Mahasiswa (4.424)
-- Mahasiswa Dropout (1.421)
-- Dropout Rate (32,1%)
+**Baris KPI (scorecard):** Total Mahasiswa (4.424), Mahasiswa Dropout (1.421), Mahasiswa Enrolled (794), Mahasiswa Lulus (2.209), Dropout Rate (32,1%).
 
-Tambahkan kotak teks kecil di bawah KPI: *"Dihitung dari 4.424 mahasiswa Jaya Jaya Institut (2.209 Graduate, 1.421 Dropout, 794 Enrolled). Mahasiswa berstatus Enrolled dihitung sebagai tidak/belum dropout."*
+**Chart.** Semua chart memakai metric **Dropout Rate**, kecuali nomor 1 dan 9.
 
-**Chart (semua metric: Dropout Rate, tampilkan data label 1 desimal):**
-
-| No | Judul chart | Dimensi | Jenis | Sort |
+| No | Judul chart | Dimensi | Jenis | Urutan (Sort) |
 |---|---|---|---|---|
-| 1 | Dropout Rate Berdasarkan Status Pembayaran | Status Pembayaran | Bar | Dropout Rate, desc |
-| 2 | Dropout Rate Berdasarkan Status Utang | Status Utang | Bar | Dropout Rate, desc |
-| 3 | Dropout Rate Berdasarkan Beasiswa | Beasiswa | Bar | Dropout Rate, desc |
-| 4 | Dropout Rate Berdasarkan Program Studi | Program Studi | Bar horizontal | Dropout Rate, desc |
-| 5 | Dropout Rate Berdasarkan Jalur Masuk | Jalur Masuk | Bar horizontal | Dropout Rate, desc |
-| 6 | Dropout Rate Berdasarkan Waktu Kuliah | Waktu Kuliah | Bar | Dropout Rate, desc |
-| 7 | Dropout Rate Berdasarkan Gender | Gender | Bar | Dropout Rate, desc |
-| 8 | Dropout Rate Berdasarkan Status Pernikahan | Status Pernikahan | Bar | Dropout Rate, desc |
-| 9 | Dropout Rate Berdasarkan Kelompok Usia | Kelompok Usia | Bar | dimensi, asc |
-| 10 | Dropout Rate Berdasarkan Nilai Penerimaan | Nilai Penerimaan | Bar | dimensi, asc |
-| 11 | Dropout Rate Berdasarkan MK Lulus Sem 1 | MK Lulus Sem 1 | Bar | dimensi, asc |
-| 12 | Dropout Rate Berdasarkan MK Lulus Sem 2 | MK Lulus Sem 2 | Bar | dimensi, asc |
-| 13 | Dropout Rate Berdasarkan Nilai Sem 1 | Nilai Sem 1 | Bar | dimensi, asc |
-| 14 | Dropout Rate Berdasarkan Nilai Sem 2 | Nilai Sem 2 | Bar | dimensi, asc |
-| 15 | Dropout Rate: Status Pembayaran x Beasiswa | Baris: Status Pembayaran, Kolom: Beasiswa | Pivot table + heatmap | - |
+| 1 | Proporsi Status Mahasiswa | `status` | Donut, metric Total Mahasiswa, tampilkan persentase | - |
+| 2 | Dropout Rate: MK Lulus Sem. 1 | `mk_lulus_sem1_group_n` | Bar | dimensi, Ascending |
+| 3 | Dropout Rate: MK Lulus Sem. 2 | `mk_lulus_sem2_group_n` | Bar | dimensi, Ascending |
+| 4 | Dropout Rate: Nilai Sem. 1 | `nilai_sem1_group_n` | Bar | dimensi, Ascending |
+| 5 | Dropout Rate: Nilai Sem. 2 | `nilai_sem2_group_n` | Bar | dimensi, Ascending |
+| 6 | Dropout Rate: Pembayaran | `status_pembayaran_n` | Bar | Dropout Rate, Descending |
+| 7 | Dropout Rate: Beasiswa | `beasiswa_n` | Bar | Dropout Rate, Descending |
+| 8 | Dropout Rate: Status Utang | `debitur_n` | Bar | Dropout Rate, Descending |
+| 9 | Dropout Rate: Pembayaran x Beasiswa | Baris `status_pembayaran`, kolom `beasiswa` | Pivot table + heatmap | - |
+| 10 | Dropout Rate: Program Studi | `program_studi_n` | Bar horizontal | Dropout Rate, Descending |
+| 11 | Dropout Rate: Jalur Masuk | `jalur_masuk_n` | Bar horizontal | Dropout Rate, Descending |
+| 12 | Dropout Rate: Usia Saat Masuk | `kelompok_usia_n` | Bar | dimensi, Ascending |
+| 13 | Dropout Rate: Nilai Penerimaan | `nilai_penerimaan_group_n` | Bar | dimensi, Ascending |
+| 14 | Dropout Rate: Waktu Kuliah | `waktu_kuliah_n` | Bar | Dropout Rate, Descending |
+| 15 | Dropout Rate: Gender | `gender_n` | Bar | Dropout Rate, Descending |
+| 16 | Dropout Rate: Status Pernikahan | `status_pernikahan_n` | Bar | Dropout Rate, Descending |
 
-## 5. Memperbaiki label yang tidak lengkap atau terpotong
-- **Program Studi (17 batang)**: perbesar tinggi chart (sekitar 2-3 kali tinggi chart lain), perkecil ukuran font sumbu (Style > Axis font size 8-9), dan pastikan **Number of bars** diatur ke 20 (minimal 17) agar seluruh program studi tampil.
-- **Jalur Masuk (5 batang)**: gunakan **Bar horizontal** supaya label yang panjang (seperti `Pemegang pendidikan tinggi/diploma lain`) terbaca utuh dan tidak terpotong.
-- **Judul terpotong**: perlebar kotak chart atau perpendek judul.
-- **Heatmap**: setelah field diganti namanya (langkah 1.4), header akan tampil sebagai "Status Pembayaran" dan "Beasiswa". Format metric ke Percent 1 desimal.
-- **Kategori `00 tanpa nilai` pada Nilai Sem 1 & 2**: artinya mahasiswa tidak memiliki nilai tercatat pada semester tersebut (skala nilai 0-20). Kamu bisa menambahkan keterangan singkat di bawah chart atau di judul jika diperlukan.
+**Mengatur urutan:** di panel Setup chart, bagian **Sort**, pilih field dimensinya sendiri (untuk kelompok berurutan) lalu Ascending, atau **Dropout Rate** lalu Descending (untuk kategori tanpa urutan). Urutan alfabet label sudah sama dengan urutan logis (`0 unit`, `1-3 unit`, `4-5 unit`, `6+ unit`), jadi tidak perlu awalan nomor. Kosongkan **Secondary sort**.
 
-## 6. Akses untuk reviewer
+## 5. Mencegah kategori hilang, terpotong, atau tampil sebagai "Others"
+- **Kategori "Others/Lainnya":** pada panel Style setiap bar chart, naikkan **Number of bars** ke minimal 20 agar semua kategori tampil (Program Studi memiliki 16 kategori). Matikan pengelompokan sisa menjadi "Others" bila ada opsinya.
+- **Judul terpotong:** pakai judul pendek seperti pada tabel di atas, dan perlebar kotak chart bila perlu. Pada chart Gender dan Waktu Kuliah, pastikan lebar chart cukup agar label "Perempuan (n=2.868)" tidak terpotong (atau kecilkan font sumbu ke 8-9).
+- **Chart Program Studi dan Jalur Masuk:** gunakan bar horizontal dan buat kotaknya cukup tinggi agar seluruh label muncul.
+- **Data label:** aktifkan "Show data labels" pada semua chart. Format metric Dropout Rate sebagai persen 1 desimal.
+
+## 6. Daftar periksa sebelum mengambil screenshot
+- [ ] KPI sama dengan README: 4.424, 1.421, 794, 2.209, 32,1%.
+- [ ] Semua chart memakai Dropout Rate berformat persen (tidak ada 0,28 atau 0.28).
+- [ ] Tidak ada label mentah (`gender`, `status_pembayaran`, `over_time`) pada filter, header tabel, maupun heatmap.
+- [ ] Judul tiap chart sesuai isinya: chart "MK Lulus" berisi `0 unit, 1-3 unit, 4-5 unit, 6+ unit`, dan chart "Nilai" berisi `00 tanpa nilai, 01-11.9, 12-13.9, 14+`.
+- [ ] Kelompok usia, nilai penerimaan, MK lulus, dan nilai tampil berurutan; tidak ada kategori "Others/Lainnya" yang menyembunyikan kategori.
+- [ ] Setiap bar memuat n pada labelnya, dan tidak ada kategori dengan n kurang dari 30.
+- [ ] Ada 6 filter: Program Studi, Waktu Kuliah, Jalur Masuk, Gender, Status Pembayaran, Beasiswa.
+
+## 7. Berbagi dan menyimpan
 1. Share > Manage access > **Anyone with the link** > Viewer.
-2. Buka link di jendela Incognito untuk memastikan data tampil tanpa login.
+2. Buka tautan di jendela Incognito untuk memastikan data tampil tanpa login.
 3. Resource > Manage added data sources > Data credentials: gunakan **Owner's credentials**.
-4. Ambil screenshot dashboard, simpan di folder `submission` (misalnya `dashboard.png`), lalu cantumkan link Looker Studio dan gambarnya di `README.md`.
+4. Ambil screenshot seluruh dashboard dari tampilan View, simpan sebagai `khalifumar_dicoding-dashboard.png` di folder utama (sejajar dengan README.md).
+5. Tempel tautan dashboard ke README.md pada bagian Business Dashboard.

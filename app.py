@@ -18,7 +18,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 MODEL_PATH = Path("model/dropout_model.joblib")
-DATA_PATH = Path("data.csv")
+DATA_PATH = Path("data/data.csv")
 RANDOM_STATE = 42
 
 # Konfigurasi model akhir dari notebook (dipakai jika model tersimpan tidak dapat dimuat)
@@ -85,9 +85,9 @@ PRESETS = {
         "Curricular_units_1st_sem_grade": 13.5, "Curricular_units_2nd_sem_grade": 13.5,
         "Tuition_fees_up_to_date": 1, "Scholarship_holder": 1},
     "Contoh: risiko sedang": {
-        "Curricular_units_1st_sem_approved": 4, "Curricular_units_2nd_sem_approved": 3,
+        "Curricular_units_1st_sem_approved": 4, "Curricular_units_2nd_sem_approved": 4,
         "Curricular_units_1st_sem_enrolled": 6, "Curricular_units_2nd_sem_enrolled": 6,
-        "Curricular_units_1st_sem_grade": 11.0, "Curricular_units_2nd_sem_grade": 10.5,
+        "Curricular_units_1st_sem_grade": 11.5, "Curricular_units_2nd_sem_grade": 11.0,
         "Tuition_fees_up_to_date": 1, "Scholarship_holder": 0},
     "Contoh: risiko tinggi": {
         "Curricular_units_1st_sem_approved": 1, "Curricular_units_2nd_sem_approved": 0,
@@ -302,7 +302,7 @@ with tab_pred:
         with left:
             st.subheader("Faktor yang memengaruhi hasil")
             contrib = contributions(model, row)
-            base = baseline_contributions(id(model) if False else "bundle")
+            base = baseline_contributions("bundle")
             if contrib is not None and base is not None:
                 diff = (contrib.iloc[0] - base).sort_values()
                 show = pd.concat([diff.head(3), diff.tail(3)]).drop_duplicates()
